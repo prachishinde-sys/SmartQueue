@@ -119,8 +119,7 @@ function PatientDashboard() {
 
             <div className="appointments-list">
               {appointments.map((appointment) => {
-                console.log("Clinic Data:", appointment.clinicId);
-                console.log("Doctor Data:", appointment.doctorId);
+              
                 const clinic =
                   appointment.clinicId &&
                   typeof appointment.clinicId === "object"
