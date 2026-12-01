@@ -57,7 +57,7 @@ body {
   margin-bottom: 30px;
 }
 
- {
+ .hero-buttons {
   display: flex;
   justify-content: center;
   gap: 25px;
