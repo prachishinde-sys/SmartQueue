@@ -832,7 +832,7 @@ app.post("/api/appointments", authMiddleware, async (req, res) => {
   }
 );
 
-    
+  
 // GET ALL APPOINTMENTS
 // ===============================
 
@@ -870,8 +870,8 @@ app.get(
       // Receptionist can see appointments of all clinics and doctors
 
       const appointments = await Appointment.find(filter)
-        .populate("clinicId", "clinicName")
-        .populate("doctorId", "doctorName")
+        .populate("clinicId", "clinicName location")
+        .populate("doctorId", "doctorName specialization")
         .sort({ createdAt: -1 });
 
       return res.status(200).json(appointments);
@@ -885,6 +885,7 @@ app.get(
     }
   }
 );
+
 
           
 // GET APPOINTMENT BY ID
