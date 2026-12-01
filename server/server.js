@@ -905,9 +905,8 @@ app.get(
       }
 
       const appointment = await Appointment.findById(req.params.id)
-        .populate("clinicId", "clinicName")
-        .populate("doctorId", "doctorName");
-
+          .populate("clinicId", "clinicName location")
+          .populate("doctorId", "doctorName specialization")
       if (!appointment) {
         return res.status(404).json({
           message: "Appointment not found",
