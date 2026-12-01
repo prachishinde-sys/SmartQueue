@@ -33,9 +33,11 @@ mongoose
   .then(() => {
     console.log("MongoDB connected successfully");
 
-    app.listen(5000, "0.0.0.0", () => {
-      console.log("Server running on port 5000");
-    });
+    const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server running on port ${PORT}`);
+});
   })
   .catch((error) => {
     console.error("MongoDB connection error:", error);
