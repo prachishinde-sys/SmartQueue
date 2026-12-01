@@ -8,7 +8,7 @@ function Doctors() {
   const [clinics, setClinics] = useState([]);
 
   useEffect(() => {
-      fetch("http://localhost:5000/api/doctors", {
+      fetch("https://smartqueue-backend-qh1l.onrender.com/api/doctors", {
             headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
            },
@@ -23,7 +23,7 @@ function Doctors() {
     }, []);
 
         useEffect(() => {
-         fetch("http://localhost:5000/api/clinics", {
+         fetch("https://smartqueue-backend-qh1l.onrender.com/api/clinics", {
                headers: {
                Authorization: `Bearer ${localStorage.getItem("token")}`,
              },

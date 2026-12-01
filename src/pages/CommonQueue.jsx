@@ -42,10 +42,10 @@ function CommonQueue() {
 
       try {
         const [clinicResponse, doctorResponse] = await Promise.all([
-          fetch("http://localhost:5000/api/clinics", {
+          fetch("https://smartqueue-backend-qh1l.onrender.com/api/clinics", {
             headers: { Authorization: `Bearer ${token}` },
           }),
-          fetch("http://localhost:5000/api/doctors", {
+          fetch("https://smartqueue-backend-qh1l.onrender.com/api/doctors", {
             headers: { Authorization: `Bearer ${token}` },
           }),
         ]);
@@ -110,7 +110,7 @@ function CommonQueue() {
     setAppointmentsLoading(true);
 
     try {
-      const response = await fetch("http://localhost:5000/api/appointments", {
+      const response = await fetch("https://smartqueue-backend-qh1l.onrender.com/api/appointments", {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -207,7 +207,7 @@ function CommonQueue() {
     }
 
     try {
-      const response = await fetch("http://localhost:5000/api/appointments", {
+      const response = await fetch("https://smartqueue-backend-qh1l.onrender.com/api/appointments", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -270,7 +270,7 @@ function CommonQueue() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/appointments/${nextPatient._id}/call-next`,
+        `https://smartqueue-backend-qh1l.onrender.com/api/appointments/${nextPatient._id}/call-next`,
         {
           method: "PUT",
           headers: {

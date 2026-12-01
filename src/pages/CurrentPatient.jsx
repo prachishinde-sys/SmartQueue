@@ -21,7 +21,7 @@ function CurrentPatient() {
   const fetchAppointment = async () => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/appointments/${appointmentId}`,
+        `https://smartqueue-backend-qh1l.onrender.com/api/appointments/${appointmentId}`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -53,7 +53,7 @@ function CurrentPatient() {
       return;
     }
 
-      fetch("http://localhost:5000/api/doctors", {
+      fetch("https://smartqueue-backend-qh1l.onrender.com/api/doctors", {
             headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
           },
@@ -80,7 +80,7 @@ function CurrentPatient() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/appointments/" +
+        "https://smartqueue-backend-qh1l.onrender.com/api/appointments/" +
           appointmentId +
           "/complete",
         {

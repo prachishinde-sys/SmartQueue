@@ -22,7 +22,7 @@ function PatientDashboard() {
     const fetchAppointments = async () => {
       try {
         const response = await fetch(
-          "http://localhost:5000/api/appointments",
+          "https://smartqueue-backend-qh1l.onrender.com/api/appointments",
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -60,7 +60,7 @@ function PatientDashboard() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/appointments/${appointmentId}/cancel`,
+        `https://smartqueue-backend-qh1l.onrender.com/api/appointments/${appointmentId}/cancel`,
         {
           method: "DELETE",
           headers: {

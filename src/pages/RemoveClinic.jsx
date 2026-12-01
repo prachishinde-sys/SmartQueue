@@ -17,7 +17,7 @@ function RemoveClinic() {
 
   // Fetch clinics from backend
   useEffect(() => {
-    fetch("http://localhost:5000/api/clinics", {
+    fetch("https://smartqueue-backend-qh1l.onrender.com/api/clinics", {
       headers: {
         Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
@@ -57,7 +57,7 @@ function RemoveClinic() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/clinics/${selectedClinic._id}`,
+        `https://smartqueue-backend-qh1l.onrender.com/api/clinics/${selectedClinic._id}`,
         {
           method: "DELETE",
           headers: {

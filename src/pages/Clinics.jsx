@@ -28,7 +28,7 @@ function Clinics() {
         }
 
         const response = await fetch(
-          "http://localhost:5000/api/clinics",
+          "https://smartqueue-backend-qh1l.onrender.com/api/clinics",
           {
             headers: {
               Authorization: `Bearer ${token}`,

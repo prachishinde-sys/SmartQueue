@@ -15,7 +15,7 @@ function EditDoctor() {
   useEffect(() => {
     const token = localStorage.getItem("token");
 
-    fetch("http://localhost:5000/api/doctors", {
+    fetch("https://smartqueue-backend-qh1l.onrender.com/api/doctors", {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -72,7 +72,7 @@ function EditDoctor() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/doctors/${doctorId}`,
+        `https://smartqueue-backend-qh1l.onrender.com/api/doctors/${doctorId}`,
         {
           method: "PUT",
           headers: {

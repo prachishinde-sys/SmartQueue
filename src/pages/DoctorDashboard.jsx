@@ -59,8 +59,8 @@ function DoctorDashboard() {
       };
 
       const [doctorResponse, appointmentResponse] = await Promise.all([
-        fetch("http://localhost:5000/api/doctors", { headers }),
-        fetch("http://localhost:5000/api/appointments", { headers }),
+        fetch("https://smartqueue-backend-qh1l.onrender.com/api/doctors", { headers }),
+        fetch("https://smartqueue-backend-qh1l.onrender.com/api/appointments", { headers }),
       ]);
 
       const doctorData = await doctorResponse.json();
@@ -167,7 +167,7 @@ function DoctorDashboard() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/appointments/${nextPatient._id}/call-next`,
+        `https://smartqueue-backend-qh1l.onrender.com/api/appointments/${nextPatient._id}/call-next`,
         {
           method: "PUT",
           headers: {

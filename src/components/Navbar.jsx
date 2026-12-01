@@ -84,7 +84,7 @@ function Navbar() {
     const fetchNotifications = async () => {
       try {
         const response = await fetch(
-          "http://localhost:5000/api/notifications",
+          "https://smartqueue-backend-qh1l.onrender.com/api/notifications",
           {
             headers: {
               Authorization: `Bearer ${token}`,

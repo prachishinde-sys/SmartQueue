@@ -13,7 +13,7 @@ function AddDoctor() {
   useEffect(() => {
     const token = localStorage.getItem("token");
 
-    fetch("http://localhost:5000/api/clinics", {
+    fetch("https://smartqueue-backend-qh1l.onrender.com/api/clinics", {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -48,7 +48,7 @@ function AddDoctor() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/doctors",
+        "https://smartqueue-backend-qh1l.onrender.com/api/doctors",
         {
           method: "POST",
           headers: {

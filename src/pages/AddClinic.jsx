@@ -18,7 +18,7 @@ function AddClinic() {
     try {
       setLoading(true);
 
-      const response = await fetch("http://localhost:5000/api/clinics", {
+      const response = await fetch("https://smartqueue-backend-qh1l.onrender.com/api/clinics", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

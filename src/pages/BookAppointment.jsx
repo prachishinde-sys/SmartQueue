@@ -17,7 +17,7 @@ function BookAppointment() {
     const token = localStorage.getItem("token");
 
     // Fetch selected clinic
-    fetch("http://localhost:5000/api/clinics", {
+    fetch("https://smartqueue-backend-qh1l.onrender.com/api/clinics", {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -41,7 +41,7 @@ function BookAppointment() {
       });
 
     // Fetch selected doctor
-    fetch("http://localhost:5000/api/doctors", {
+    fetch("https://smartqueue-backend-qh1l.onrender.com/api/doctors", {
       headers: {
         Authorization: `Bearer ${token}`,
       },

@@ -10,7 +10,7 @@ function WalkInPatient() {
 
   useEffect(() => {
    
-        fetch("http://localhost:5000/api/doctors", {
+        fetch("https://smartqueue-backend-qh1l.onrender.com/api/doctors", {
           headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },

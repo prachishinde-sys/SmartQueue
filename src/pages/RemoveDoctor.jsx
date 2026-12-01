@@ -17,7 +17,7 @@ function RemoveDoctor() {
 
   // Fetch doctors from backend
   useEffect(() => {
-    fetch("http://localhost:5000/api/doctors", {
+    fetch("https://smartqueue-backend-qh1l.onrender.com/api/doctors", {
       headers: {
         Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
@@ -57,7 +57,7 @@ function RemoveDoctor() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/doctors/${selectedDoctor._id}`,
+        `https://smartqueue-backend-qh1l.onrender.com/api/doctors/${selectedDoctor._id}`,
         {
           method: "DELETE",
           headers: {

@@ -46,7 +46,7 @@ function LiveQueue() {
       try {
         // Fetch patient's appointment
         const appointmentResponse = await fetch(
-          "http://localhost:5000/api/appointments",
+          "https://smartqueue-backend-qh1l.onrender.com/api/appointments",
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -79,7 +79,7 @@ function LiveQueue() {
 
         // Fetch live queue from backend
         const queueResponse = await fetch(
-          `http://localhost:5000/api/appointments/${appointmentId}/live-queue`,
+          `https://smartqueue-backend-qh1l.onrender.com/api/appointments/${appointmentId}/live-queue`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

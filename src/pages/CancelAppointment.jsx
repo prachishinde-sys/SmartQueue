@@ -17,7 +17,7 @@ function CancelAppointment() {
 
   try {
     const response = await fetch(
-      `http://localhost:5000/api/appointments/${appointment.appointmentId}`,
+      `https://smartqueue-backend-qh1l.onrender.com/api/appointments/${appointment.appointmentId}`,
        {
            method: "DELETE",
            headers: {
