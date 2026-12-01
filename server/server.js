@@ -32,11 +32,15 @@ mongoose
   .connect(process.env.MONGODB_URI)
   .then(() => {
     console.log("MongoDB connected successfully");
+
+    app.listen(5000, "0.0.0.0", () => {
+      console.log("Server running on port 5000");
+    });
   })
   .catch((error) => {
     console.error("MongoDB connection error:", error);
+    process.exit(1);
   });
-
 
 // ===============================
 // Test Routes
@@ -1257,10 +1261,3 @@ app.delete(
 );
 
 
-// ===============================
-// START SERVER
-// ===============================
-
-app.listen(5000, "0.0.0.0", () => {
-  console.log("Server running on port 5000");
-});
