@@ -1201,38 +1201,54 @@ app.put(
 // ===============================
 
 app.delete(
-   "/api/appointments/:id/cancel",
-   authMiddleware,
-   roleMiddleware(["Patient", "Receptionist", "Admin"]),
-   async (req, res) => {
-  try {
-     const appointment = await Appointment.findById(req.params.id);
-     
-      if (!appointment) {
-      return res.status(404).json({
-        message: "Appointment not found",
-      });
-    }
+  "/api/appointments/:id/cancel",
+  authMiddleware,
+  roleMiddleware(["Patient", "Receptionist", "Admin"]),
+  async (req, res) => {
+    try {
+      const appointment = await Appointment.findById(req.params.id);
 
-     if (appointment.status !== "Waiting") {
-     return res.status(400).json({
-     message: "Only waiting appointments can be cancelled."
-  });
-}
+      if (!appointment) {
+        return res.status(404).json({
+          message: "Appointment not found",
+        });
+      }
+
+      // Only Waiting appointments can be cancelled
+      if (appointment.status !== "Waiting") {
+        return res.status(400).json({
+          message: "Only waiting appointments can be cancelled.",
+        });
+      }
+
+      // Patient can cancel only their own appointment
+      if (req.user.role === "Patient") {
+        if (
+          !appointment.userId ||
+          appointment.userId.toString() !== req.user.userId.toString()
+        ) {
+          return res.status(403).json({
+            message: "Access denied. You can cancel only your own appointment.",
+          });
+        }
+      }
 
       appointment.status = "Cancelled";
       await appointment.save();
 
-    res.json({
-      message: "Appointment cancelled successfully!",
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: "Failed to cancel appointment",
-      error: error.message,
-    });
+      return res.status(200).json({
+        message: "Appointment cancelled successfully!",
+      });
+
+    } catch (error) {
+      console.error("Cancel appointment error:", error);
+
+      return res.status(500).json({
+        message: "Failed to cancel appointment",
+        error: error.message,
+      });
+    }
   }
-}
 );
 
 
