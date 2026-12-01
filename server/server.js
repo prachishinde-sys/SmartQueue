@@ -16,9 +16,13 @@ const roleMiddleware = require("./middleware/roleMiddleware");
 const app = express();
 
 app.use(express.json());
+
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: [
+      "http://localhost:5173",
+      "https://smartqueue-three-mu.vercel.app",
+    ],
     credentials: true,
   })
 );
@@ -35,15 +39,14 @@ mongoose
 
     const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Server running on port ${PORT}`);
-});
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Server running on port ${PORT}`);
+    });
   })
   .catch((error) => {
     console.error("MongoDB connection error:", error);
     process.exit(1);
   });
-
 // ===============================
 // Test Routes
 // ===============================
