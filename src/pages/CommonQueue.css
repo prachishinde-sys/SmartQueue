@@ -1,0 +1,162 @@
+
+.common-queue-page {
+  min-height: calc(100vh - 76px);
+  background: #f4f7fb;
+  padding: 32px 20px;
+  color: #1f2937;
+  box-sizing: border-box;
+}
+
+.common-queue-container {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.common-queue-container h1 {
+  font-size: 32px;
+  color: #153e3a;
+  margin: 0 0 24px;
+  text-align: center;
+}
+
+.common-queue-container section {
+  background: #ffffff;
+  padding: 22px 24px;
+  margin-bottom: 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.common-queue-container section h2 {
+  color: #0f766e;
+  font-size: 22px;
+  margin: 0 0 14px;
+}
+
+.common-queue-container p {
+  margin: 8px 0;
+  line-height: 1.5;
+}
+
+.common-queue-container button {
+  background: #0f766e;
+  color: #ffffff;
+  border: none;
+  border-radius: 7px;
+  padding: 11px 18px;
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.common-queue-container button:hover:not(:disabled) {
+  background: #115e59;
+}
+
+.common-queue-container button:disabled {
+  background: #a7b8b6;
+  cursor: not-allowed;
+}
+
+.common-queue-container table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 14px;
+}
+
+.common-queue-container th,
+.common-queue-container td {
+  padding: 13px 14px;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.common-queue-container th {
+  background: #e6f4f1;
+  color: #134e4a;
+}
+
+.common-queue-container tbody tr:hover {
+  background: #f8fafc;
+}
+
+.common-queue-container .error-message {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid #fecaca;
+}
+
+@media (max-width: 600px) {
+  .common-queue-page {
+    padding: 20px 12px;
+  }
+
+  .common-queue-container h1 {
+    font-size: 26px;
+  }
+
+  .common-queue-container section {
+    padding: 17px;
+  }
+
+  .common-queue-container table {
+    font-size: 13px;
+  }
+
+  .common-queue-container th,
+  .common-queue-container td {
+    padding: 9px 7px;
+  }
+}
+/* Common Queue Table */
+.common-queue-container table {
+  overflow: hidden;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.common-queue-container th {
+  font-weight: 700;
+  font-size: 14px;
+  padding: 15px 14px;
+}
+
+.common-queue-container td {
+  font-size: 14px;
+}
+
+.common-queue-container tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+.common-queue-container tbody tr:hover {
+  background: #e6f4f1;
+}
+/* Clinic and Doctor Selection */
+.queue-info select {
+  width: 260px;
+  padding: 12px 15px;
+  margin: 10px 15px 10px 5px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #1e293b;
+  font-size: 15px;
+  cursor: pointer;
+  outline: none;
+}
+
+.queue-info select:focus {
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+}
+
+.queue-info select:disabled {
+  background-color: #f1f5f9;
+  cursor: not-allowed;
+}

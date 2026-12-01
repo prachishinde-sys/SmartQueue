@@ -1,0 +1,141 @@
+
+/* Reception Dashboard UI */
+.reception-dashboard {
+  min-height: calc(100vh - 70px);
+  padding: 32px 24px;
+  background: #f3f7f8;
+  color: #1f2937;
+  box-sizing: border-box;
+}
+
+.reception-dashboard h1 {
+  max-width: 1100px;
+  margin: 0 auto 26px;
+  color: #134e4a;
+  font-size: 30px;
+  font-weight: 750;
+}
+
+.reception-dashboard h2 {
+  margin-top: 0;
+  color: #0f766e;
+  font-size: 22px;
+}
+
+.reception-dashboard section,
+.reception-dashboard .dashboard-card {
+  max-width: 1100px;
+  margin: 0 auto 22px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(15, 118, 110, 0.06);
+}
+
+.reception-dashboard p {
+  margin: 10px 0;
+  color: #475569;
+  line-height: 1.6;
+}
+
+.reception-dashboard input,
+.reception-dashboard select {
+  width: 100%;
+  max-width: 450px;
+  margin: 8px 0 14px;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1f2937;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.reception-dashboard input:focus,
+.reception-dashboard select:focus {
+  outline: 2px solid #99f6e4;
+  border-color: #0f766e;
+}
+
+.reception-dashboard button {
+  padding: 11px 17px;
+  margin: 6px 8px 6px 0;
+  border: none;
+  border-radius: 8px;
+  background: #0f766e;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.reception-dashboard button:hover:not(:disabled) {
+  background: #115e59;
+}
+
+.reception-dashboard button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.reception-dashboard table {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: collapse;
+  background: #ffffff;
+}
+
+.reception-dashboard th,
+.reception-dashboard td {
+  padding: 13px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+  font-size: 14px;
+}
+
+.reception-dashboard th {
+  background: #e6f4f1;
+  color: #134e4a;
+  font-weight: 700;
+}
+
+.reception-dashboard tbody tr:hover {
+  background: #f0fdfa;
+}
+
+.reception-dashboard [role="alert"],
+.reception-dashboard .error-message {
+  padding: 12px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+@media (max-width: 600px) {
+  .reception-dashboard {
+    padding: 22px 12px;
+  }
+
+  .reception-dashboard h1 {
+    font-size: 25px;
+  }
+
+  .reception-dashboard section,
+  .reception-dashboard .dashboard-card {
+    padding: 17px;
+  }
+
+  .reception-dashboard table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .reception-dashboard button {
+    max-width: 100%;
+  }
+}

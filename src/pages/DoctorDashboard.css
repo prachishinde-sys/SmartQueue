@@ -1,0 +1,141 @@
+
+/* Doctor Dashboard */
+.doctor-dashboard {
+  min-height: calc(100vh - 70px);
+  padding: 32px 24px;
+  background: #f3f7f8;
+  color: #1f2937;
+  box-sizing: border-box;
+}
+
+.doctor-dashboard h1 {
+  max-width: 1100px;
+  margin: 0 auto 26px;
+  color: #134e4a;
+  font-size: 30px;
+  font-weight: 750;
+}
+
+.doctor-dashboard-card {
+  max-width: 1100px;
+  margin: 0 auto 24px;
+  padding: 26px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 5px 18px rgba(15, 118, 110, 0.07);
+}
+
+.doctor-dashboard-card h2 {
+  margin: 0 0 18px;
+  color: #0f766e;
+  font-size: 21px;
+}
+
+.doctor-dashboard-card p {
+  margin: 10px 0;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.doctor-dashboard-card button {
+  margin: 10px 10px 0 0;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #0f766e;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.doctor-dashboard-card button:hover:not(:disabled) {
+  background: #115e59;
+  transform: translateY(-1px);
+}
+
+.doctor-dashboard-card button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Upcoming Appointments */
+.upcoming-appointment-card {
+  margin: 14px 0;
+  padding: 18px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #0f766e;
+  border-radius: 10px;
+  transition: box-shadow 0.2s ease;
+}
+
+.upcoming-appointment-card:hover {
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.09);
+}
+
+.upcoming-appointment-card p {
+  margin: 7px 0;
+  font-size: 14px;
+}
+
+/* Appointment Status */
+.appointment-status {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Loading and Error Messages */
+.doctor-dashboard .error-message {
+  max-width: 1100px;
+  margin: 16px auto;
+  padding: 14px 16px;
+  border: 1px solid #fecaca;
+  border-radius: 9px;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.doctor-dashboard .loading-message {
+  text-align: center;
+  padding: 40px 20px;
+  color: #0f766e;
+  font-weight: 600;
+}
+
+/* Responsive Design */
+@media (max-width: 600px) {
+  .doctor-dashboard {
+    padding: 22px 12px;
+  }
+
+  .doctor-dashboard h1 {
+    font-size: 25px;
+  }
+
+  .doctor-dashboard-card {
+    padding: 18px;
+    border-radius: 12px;
+  }
+
+  .doctor-dashboard-card h2 {
+    font-size: 19px;
+  }
+
+  .doctor-dashboard-card button {
+    width: 100%;
+    margin: 8px 0;
+  }
+
+  .upcoming-appointment-card {
+    padding: 14px;
+  }
+}
