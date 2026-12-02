@@ -984,10 +984,8 @@ app.get(
         (item) => item.status === "Waiting"
       );
 
-      const currentToken =
-        inConsultation[0]?.token ||
-        waiting[0]?.token ||
-        null;
+       const currentToken =
+       inConsultation[0]?.token || null;
 
       const appointmentTokenNumber = getNumber(appointment.token);
 
