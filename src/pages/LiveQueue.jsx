@@ -28,23 +28,28 @@ function LiveQueue() {
     savedAppointment?.id;
 
   useEffect(() => {
+    let isActive = true;
+
     const fetchLiveQueue = async () => {
       const token = localStorage.getItem("token");
 
       if (!token) {
-        setError("Please log in to view the live queue.");
-        setLoading(false);
+        if (isActive) {
+          setError("Please log in to view the live queue.");
+          setLoading(false);
+        }
         return;
       }
 
       if (!appointmentId) {
-        setError("Appointment ID not found. Please open your appointment from dashboard.");
-        setLoading(false);
+        if (isActive) {
+          setError("Appointment ID not found. Please open your appointment from dashboard.");
+          setLoading(false);
+        }
         return;
       }
 
       try {
-        // Fetch patient's appointment
         const appointmentResponse = await fetch(
           "https://smartqueue-backend-qh1l.onrender.com/api/appointments",
           {
@@ -75,9 +80,6 @@ function LiveQueue() {
           throw new Error("Appointment not found. Please open it from your dashboard.");
         }
 
-        setAppointment(selectedAppointment);
-
-        // Fetch live queue from backend
         const queueResponse = await fetch(
           `https://smartqueue-backend-qh1l.onrender.com/api/appointments/${appointmentId}/live-queue`,
           {
@@ -95,16 +97,31 @@ function LiveQueue() {
           );
         }
 
-        setQueueData(queueResult);
+        if (isActive) {
+          setAppointment(selectedAppointment);
+          setQueueData(queueResult);
+          setError("");
+        }
       } catch (err) {
-        console.error("Live Queue error:", err);
-        setError(err.message || "Unable to load the queue.");
+        if (isActive) {
+          console.error("Live Queue error:", err);
+          setError(err.message || "Unable to load the queue.");
+        }
       } finally {
-        setLoading(false);
+        if (isActive) {
+          setLoading(false);
+        }
       }
     };
 
     fetchLiveQueue();
+
+    const intervalId = setInterval(fetchLiveQueue, 5000);
+
+    return () => {
+      isActive = false;
+      clearInterval(intervalId);
+    };
   }, [appointmentId]);
 
   const clinic =
