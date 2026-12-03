@@ -610,6 +610,45 @@ app.get("/api/doctors", authMiddleware, async (req, res) => {
 
     
 // POST - Create Appointment
+
+
+async function saveAppointmentWithUniqueToken(appointmentData) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const existingAppointments = await Appointment.find({
+      clinicId: appointmentData.clinicId,
+      doctorId: appointmentData.doctorId,
+      selectedDate: appointmentData.selectedDate,
+    }).select("token");
+
+    let highestTokenNumber = 0;
+
+    existingAppointments.forEach((item) => {
+      const match = String(item.token || "").match(/^A(\d+)$/i);
+      const number = match ? Number(match[1]) : 0;
+
+      if (number > highestTokenNumber) {
+        highestTokenNumber = number;
+      }
+    });
+
+    const appointment = new Appointment({
+      ...appointmentData,
+      token: `A${highestTokenNumber + 1}`,
+    });
+
+    try {
+      return await appointment.save();
+    } catch (error) {
+      if (error.code !== 11000 || attempt === 4) {
+        throw error;
+      }
+    }
+  }
+
+  throw new Error("Unable to generate a unique token.");
+}
+
+
 app.post("/api/appointments", authMiddleware, async (req, res) => {
   try {
     const {
@@ -656,65 +695,42 @@ app.post("/api/appointments", authMiddleware, async (req, res) => {
       });
     }
 
-    // Find existing appointments
-    const existingAppointments = await Appointment.find({
+     const doctor = await Doctor.findById(doctorId);
+
+      if (!doctor || String(doctor.clinicId) !== String(clinicId)) {
+      return res.status(400).json({
+       message: "Selected doctor does not belong to this clinic",
+       });
+     }
+
+    const savedAppointment = await saveAppointmentWithUniqueToken({
       clinicId,
       doctorId,
-      selectedDate,
-    });
-
-    // Find highest token number
-    let highestTokenNumber = 0;
-
-    existingAppointments.forEach((appointment) => {
-      const tokenNumber = parseInt(
-        appointment.token.replace("A", "")
-      );
-
-      if (tokenNumber > highestTokenNumber) {
-        highestTokenNumber = tokenNumber;
-      }
-    });
-
-    // Generate next token
-    const token = `A${highestTokenNumber + 1}`;
-
-    // Create appointment
-    const appointment = new Appointment({
-      clinicId,
-      doctorId,
-
-      // Only Patient account is linked to userId
       userId: user.role === "Patient" ? user._id : undefined,
-
       patientName: patientName.trim(),
       phoneNumber: phoneNumber.trim(),
       village: village.trim(),
       age: Number(age),
       symptoms: symptoms.trim(),
-
       selectedDate,
       selectedTime,
-      token,
       status: "Waiting",
-    });
+     });
 
-    const savedAppointment = await appointment.save();
+       return res.status(201).json({
+       message: "Appointment booked successfully!",
+       appointment: savedAppointment,
+      });
 
-    return res.status(201).json({
-      message: "Appointment booked successfully!",
-      appointment: savedAppointment,
-    });
+       } catch (error) {
+        console.error("Create appointment error:", error);
 
-  } catch (error) {
-    console.error("Create appointment error:", error);
-
-    return res.status(500).json({
-      message: "Failed to save appointment",
-      error: error.message,
-    });
-  }
-});
+        return res.status(500).json({
+        message: "Failed to save appointment",
+        error: error.message,
+        });
+       }
+      });
 
 
     // RECEPTIONIST WALK-IN APPOINTMENT

@@ -75,7 +75,13 @@ const appointmentSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+ 
+  appointmentSchema.index(
+  { clinicId: 1, doctorId: 1, selectedDate: 1, token: 1 },
+  { unique: true }
+);
 
+  
 const Appointment = mongoose.model(
   "Appointment",
   appointmentSchema
