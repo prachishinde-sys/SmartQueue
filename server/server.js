@@ -22,6 +22,7 @@ app.use(
     origin: [
       "http://localhost:5173",
       "https://smartqueue-three-mu.vercel.app",
+        "https://smartqueue-r9o69xkuv-smart-queue10.vercel.app",
     ],
     credentials: true,
   })
