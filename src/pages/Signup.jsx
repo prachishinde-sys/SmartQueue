@@ -66,19 +66,8 @@ function Signup() {
        alert(JSON.stringify(data));
        return;
       }
-      localStorage.setItem(
-        "user",
-        JSON.stringify({
-          name,
-          email,
-          phoneNumber,
-          password,
-          role,
-          doctorId: role === "Doctor" ? doctorId : null,
-        })
-      );
-
-      alert("Account created successfully!");
+    
+       alert("Account created successfully!");
 
       navigate("/login");
     } catch (error) {

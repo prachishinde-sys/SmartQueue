@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import Navbar from "../components/Navbar";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -16,6 +17,15 @@ function CommonQueue() {
   const [doctors, setDoctors] = useState([]);
   const [selectedClinicId, setSelectedClinicId] = useState("");
   const [selectedDoctorId, setSelectedDoctorId] = useState("");
+   useEffect(() => {
+  const doctorId = location.state?.doctorId;
+
+  if (doctorId) {
+    setSelectedDoctorId(doctorId);
+  }
+  }, 
+  [location.state?.doctorId]);
+
   const [savedAppointment, setSavedAppointment] = useState(null);
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,13 +33,14 @@ function CommonQueue() {
   const [error, setError] = useState("");
 
   const now = new Date();
+
   const today = [
     now.getFullYear(),
     String(now.getMonth() + 1).padStart(2, "0"),
     String(now.getDate()).padStart(2, "0"),
   ].join("-");
 
-  // Load all clinics and doctors. Receptionist can choose any clinic and doctor.
+  // Load clinics and doctors
   useEffect(() => {
     let cancelled = false;
 
@@ -66,8 +77,24 @@ function CommonQueue() {
         setClinics(clinicData);
         setDoctors(doctorData);
 
-        // A Doctor account is automatically set to its assigned doctor.
-        // Receptionists always choose the clinic and doctor themselves.
+        const requestedDoctorId = location.state?.doctorId;
+
+        if (requestedDoctorId) {
+        const requestedDoctor = doctorData.find(
+       (doctor) => String(doctor._id) === String(requestedDoctorId)
+      );
+
+         if (requestedDoctor) {
+         const clinicId =
+         typeof requestedDoctor.clinicId === "object"
+        ? requestedDoctor.clinicId?._id
+        : requestedDoctor.clinicId;
+
+           setSelectedDoctorId(requestedDoctor._id);
+           setSelectedClinicId(String(clinicId || ""));
+         }
+       }
+
         if (user.role === "Doctor" && user.doctorId) {
           const assignedDoctor = doctorData.find(
             (item) => String(item._id) === String(user.doctorId)
@@ -85,7 +112,10 @@ function CommonQueue() {
         }
       } catch (err) {
         console.error("Clinic/doctor loading error:", err);
-        if (!cancelled) setError(err.message || "Unable to load clinics and doctors.");
+
+        if (!cancelled) {
+          setError(err.message || "Unable to load clinics and doctors.");
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -96,11 +126,10 @@ function CommonQueue() {
     return () => {
       cancelled = true;
     };
-    // user is read from localStorage for this logged-in session.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
-  // Load appointments from backend.
+  // Load appointments
   const fetchAppointments = async () => {
     if (!token) {
       setError("Please login again.");
@@ -110,9 +139,12 @@ function CommonQueue() {
     setAppointmentsLoading(true);
 
     try {
-      const response = await fetch("https://smartqueue-backend-qh1l.onrender.com/api/appointments", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const response = await fetch(
+        "https://smartqueue-backend-qh1l.onrender.com/api/appointments",
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
 
       const data = await response.json();
 
@@ -144,12 +176,14 @@ function CommonQueue() {
 
   const clinicDoctors = doctors.filter((item) => {
     const itemClinicId =
-      typeof item.clinicId === "object" ? item.clinicId?._id : item.clinicId;
+      typeof item.clinicId === "object"
+        ? item.clinicId?._id
+        : item.clinicId;
 
     return String(itemClinicId) === String(selectedClinicId);
   });
 
-  // Today's active appointments for the selected doctor only.
+  // Today's active appointments
   const doctorAppointments = useMemo(() => {
     if (!selectedDoctorId) return [];
 
@@ -167,7 +201,7 @@ function CommonQueue() {
     });
   }, [appointments, selectedDoctorId, today]);
 
-  // Waiting queue sorted by token number.
+  // Waiting queue
   const waitingPatients = useMemo(() => {
     return [
       ...new Map(
@@ -178,6 +212,7 @@ function CommonQueue() {
     ].sort((a, b) => {
       const tokenA = parseInt(String(a.token || "").replace(/\D/g, ""), 10);
       const tokenB = parseInt(String(b.token || "").replace(/\D/g, ""), 10);
+
       return (
         (Number.isNaN(tokenA) ? Infinity : tokenA) -
         (Number.isNaN(tokenB) ? Infinity : tokenB)
@@ -189,39 +224,62 @@ function CommonQueue() {
     (appointment) => appointment.status === "In Consultation"
   );
 
-  // Create walk-in patient for the selected clinic and doctor.
+  // Save walk-in patient
   const handleCreateWalkIn = async () => {
     if (!token) {
       alert("Please login again.");
       return;
     }
 
-    if (!selectedDoctor?._id || !selectedClinic?._id) {
+    if (!selectedClinic?._id || !selectedDoctor?._id) {
       alert("Please select a clinic and doctor first.");
       return;
     }
 
-    if (!patientName || !phoneNumber) {
-      alert("Patient name or phone number is missing.");
+    const village = location.state?.village;
+    const age = location.state?.age;
+    const symptoms = location.state?.symptoms;
+
+    if (
+      !patientName?.trim() ||
+      !phoneNumber?.trim() ||
+      !village?.trim() ||
+      !age ||
+      !symptoms?.trim()
+    ) {
+      alert("Patient information is incomplete. Please register again.");
       return;
     }
 
+    if (!/^[0-9]{10}$/.test(phoneNumber)) {
+      alert("Please enter a valid 10-digit phone number.");
+      return;
+    }
+
+    const payload = {
+      clinicId: selectedClinic._id,
+      doctorId: selectedDoctor._id,
+      patientName: patientName.trim(),
+      phoneNumber: phoneNumber.trim(),
+      village: village.trim(),
+      age: Number(age),
+      symptoms: symptoms.trim(),
+      selectedDate: today,
+      selectedTime: "Walk-in",
+    };
+
     try {
-      const response = await fetch("https://smartqueue-backend-qh1l.onrender.com/api/appointments", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          clinicId: selectedClinic._id,
-          doctorId: selectedDoctor._id,
-          patientName,
-          phoneNumber,
-          selectedDate: today,
-          selectedTime: "Walk-in",
-        }),
-      });
+      const response = await fetch(
+        "https://smartqueue-backend-qh1l.onrender.com/api/appointments",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(payload),
+        }
+      );
 
       const data = await response.json();
 
@@ -233,13 +291,13 @@ function CommonQueue() {
       setSavedAppointment(data.appointment || data);
       alert("Walk-in patient saved successfully!");
       await fetchAppointments();
-    } catch (err) {
-      console.error("Walk-in save error:", err);
+    } catch (error) {
+      console.error("Walk-in save error:", error);
       alert("Failed to save walk-in patient.");
     }
   };
 
-  // Call the next waiting patient for the selected doctor.
+  // Call next patient
   const handleCallNextPatient = async () => {
     if (!token) {
       alert("Please login again. Authentication token is missing.");
@@ -361,15 +419,24 @@ function CommonQueue() {
               ) : (
                 <>
                   <section className="queue-info">
-                    <h2>{selectedClinic?.clinicName || selectedClinic?.name || "Clinic"}</h2>
+                    <h2>
+                      {selectedClinic?.clinicName ||
+                        selectedClinic?.name ||
+                        "Clinic"}
+                    </h2>
+
                     <p>
                       <strong>Doctor:</strong>{" "}
-                      {selectedDoctor?.doctorName || selectedDoctor?.name || "Not available"}
+                      {selectedDoctor?.doctorName ||
+                        selectedDoctor?.name ||
+                        "Not available"}
                     </p>
+
                     <p>
                       <strong>Specialization:</strong>{" "}
                       {selectedDoctor?.specialization || "Not available"}
                     </p>
+
                     <p>
                       <strong>Date:</strong> {today}
                     </p>
@@ -377,11 +444,22 @@ function CommonQueue() {
 
                   <section className="current-token">
                     <h2>Current Patient</h2>
+
                     {currentPatient ? (
                       <>
-                        <p><strong>Token:</strong> {currentPatient.token || "N/A"}</p>
-                        <p><strong>Patient:</strong> {currentPatient.patientName || currentPatient.userId?.name || "Patient"}</p>
-                        <p><strong>Status:</strong> {currentPatient.status}</p>
+                        <p>
+                          <strong>Token:</strong>{" "}
+                          {currentPatient.token || "N/A"}
+                        </p>
+                        <p>
+                          <strong>Patient:</strong>{" "}
+                          {currentPatient.patientName ||
+                            currentPatient.userId?.name ||
+                            "Patient"}
+                        </p>
+                        <p>
+                          <strong>Status:</strong> {currentPatient.status}
+                        </p>
                       </>
                     ) : (
                       <p>No patient is currently in consultation.</p>
@@ -390,21 +468,34 @@ function CommonQueue() {
 
                   <section className="next-patient">
                     <h2>Next Patient</h2>
+
                     {waitingPatients.length > 0 ? (
                       <>
-                        <p><strong>Token:</strong> {waitingPatients[0].token || "N/A"}</p>
-                        <p><strong>Patient:</strong> {waitingPatients[0].patientName || waitingPatients[0].userId?.name || "Patient"}</p>
+                        <p>
+                          <strong>Token:</strong>{" "}
+                          {waitingPatients[0].token || "N/A"}
+                        </p>
+                        <p>
+                          <strong>Patient:</strong>{" "}
+                          {waitingPatients[0].patientName ||
+                            waitingPatients[0].userId?.name ||
+                            "Patient"}
+                        </p>
                       </>
                     ) : (
                       <p>No waiting patients.</p>
                     )}
 
-                    <p><strong>Waiting count:</strong> {waitingPatients.length}</p>
+                    <p>
+                      <strong>Waiting count:</strong> {waitingPatients.length}
+                    </p>
 
                     <button
                       type="button"
                       onClick={handleCallNextPatient}
-                      disabled={appointmentsLoading || waitingPatients.length === 0}
+                      disabled={
+                        appointmentsLoading || waitingPatients.length === 0
+                      }
                     >
                       Call Next Patient
                     </button>
@@ -412,6 +503,7 @@ function CommonQueue() {
 
                   <section className="waiting-list">
                     <h2>Waiting Queue</h2>
+
                     {waitingPatients.length === 0 ? (
                       <p>No patients are waiting.</p>
                     ) : (
@@ -424,11 +516,16 @@ function CommonQueue() {
                             <th>Status</th>
                           </tr>
                         </thead>
+
                         <tbody>
                           {waitingPatients.map((appointment) => (
                             <tr key={appointment._id}>
                               <td>{appointment.token || "N/A"}</td>
-                              <td>{appointment.patientName || appointment.userId?.name || "Patient"}</td>
+                              <td>
+                                {appointment.patientName ||
+                                  appointment.userId?.name ||
+                                  "Patient"}
+                              </td>
                               <td>{appointment.selectedTime || "N/A"}</td>
                               <td>{appointment.status}</td>
                             </tr>
@@ -443,17 +540,30 @@ function CommonQueue() {
               {patientName && phoneNumber && (
                 <section className="walk-in-section">
                   <h2>Walk-in Patient</h2>
-                  <p><strong>Name:</strong> {patientName}</p>
-                  <p><strong>Phone:</strong> {phoneNumber}</p>
+
+                  <p>
+                    <strong>Name:</strong> {patientName}
+                  </p>
+
+                  <p>
+                    <strong>Phone:</strong> {phoneNumber}
+                  </p>
+
                   <button
                     type="button"
                     onClick={handleCreateWalkIn}
                     disabled={Boolean(savedAppointment) || !selectedDoctorId}
                   >
-                    {savedAppointment ? "Walk-in Patient Saved" : "Save Walk-in Patient"}
+                    {savedAppointment
+                      ? "Walk-in Patient Saved"
+                      : "Save Walk-in Patient"}
                   </button>
+
                   {savedAppointment && (
-                    <p><strong>Token:</strong> {savedAppointment.token || "Created"}</p>
+                    <p>
+                      <strong>Token:</strong>{" "}
+                      {savedAppointment.token || "Created"}
+                    </p>
                   )}
                 </section>
               )}
