@@ -1153,6 +1153,25 @@ if (nextPatientUser?.pushSubscription) {
   }
 }
 
+        } // Close nextPatient condition
+
+      return res.status(200).json({
+        message: "Next patient called successfully!",
+        appointment: updatedAppointment,
+        nextPatient: nextPatient || null,
+      });
+
+    } catch (error) {
+      console.error("Call next patient error:", error);
+
+      return res.status(500).json({
+        message: "Failed to call next patient",
+        error: error.message,
+      });
+    }
+  }
+);
+
 
 // GET PATIENT NOTIFICATIONS
 app.get(
@@ -1373,4 +1392,4 @@ app.delete(
   }
 );
 
-
+      
