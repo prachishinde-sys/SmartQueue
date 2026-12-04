@@ -10,6 +10,13 @@ const Doctor = require("./models/Doctor");
 const Appointment = require("./models/Appointment");
 const User = require("./models/User")
 const Notification = require("./models/Notification");
+const webpush = require("web-push");
+
+webpush.setVapidDetails(
+  process.env.VAPID_SUBJECT,
+  process.env.VAPID_PUBLIC_KEY,
+  process.env.VAPID_PRIVATE_KEY
+);
 const authMiddleware = require("./middleware/authMiddleware");
 const roleMiddleware = require("./middleware/roleMiddleware");
 
@@ -1107,13 +1114,33 @@ app.put(
           isRead: false,
         });
 
-        if (!existingNotification) {
-          await Notification.create({
-            userId: nextPatient.userId,
-            appointmentId: nextPatient._id,
-            message: `Your turn is approaching. Patient ${appointment.token} has been called.`,
-          });
-        }
+       if (!existingNotification) {
+  const message = `Your turn is approaching. Patient ${appointment.token} has been called.`;
+
+  await Notification.create({
+    userId: nextPatient.userId,
+    appointmentId: nextPatient._id,
+    message,
+  });
+
+  // SEND MOBILE PUSH NOTIFICATION
+  const nextPatientUser = await User.findById(nextPatient.userId);
+
+  if (nextPatientUser?.pushSubscription) {
+    try {
+      await webpush.sendNotification(
+        nextPatientUser.pushSubscription,
+        JSON.stringify({
+          title: "SmartQueue",
+          body: message,
+          url: "/notifications",
+        })
+      );
+    } catch (pushError) {
+      console.error("Push notification error:", pushError);
+    }
+  }
+}
       }
 
       return res.status(200).json({
@@ -1151,6 +1178,41 @@ app.get(
     }
   }
 );
+
+   // GET VAPID PUBLIC KEY
+app.get("/api/notifications/public-key", (req, res) => {
+  res.json({
+    publicKey: process.env.VAPID_PUBLIC_KEY,
+  });
+});
+
+// SAVE PUSH SUBSCRIPTION
+app.post("/api/notifications/subscribe", authMiddleware, async (req, res) => {
+  try {
+    const subscription = req.body;
+
+    if (!subscription || !subscription.endpoint || !subscription.keys) {
+      return res.status(400).json({
+        message: "Invalid push subscription",
+      });
+    }
+
+    await User.findByIdAndUpdate(
+      req.user.userId,
+      { pushSubscription: subscription }
+    );
+
+    res.status(200).json({
+      message: "Push subscription saved successfully",
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to save push subscription",
+      error: error.message,
+    });
+  }
+});
+
    // MARK NOTIFICATION AS READ
 app.put(
   "/api/notifications/:id/read",

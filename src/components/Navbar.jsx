@@ -133,6 +133,104 @@ function Navbar() {
     (notification) => !notification.isRead
   ).length;
 
+    const handleMarkAsRead = async (notificationId) => {
+  try {
+    const response = await fetch(
+      `https://smartqueue-backend-qh1l.onrender.com/api/notifications/${notificationId}/read`,
+      {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to mark notification as read");
+    }
+
+    setNotifications((prev) =>
+      prev.map((notification) =>
+        notification._id === notificationId
+          ? { ...notification, isRead: true }
+          : notification
+      )
+    );
+      } catch (error) {
+        console.error("Mark notification error:", error);
+  }
+};
+
+    const handleEnablePush = async () => {
+  try {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+      alert("Push notifications are not supported in this browser.");
+      return;
+    }
+
+    const permission = await Notification.requestPermission();
+
+    if (permission !== "granted") {
+      alert("Please allow notifications.");
+      return;
+    }
+
+    const keyResponse = await fetch(
+      "https://smartqueue-backend-qh1l.onrender.com/api/notifications/public-key"
+    );
+
+    if (!keyResponse.ok) {
+      throw new Error("Failed to get public key");
+    }
+
+    const { publicKey } = await keyResponse.json();
+
+    const urlBase64ToUint8Array = (base64String) => {
+      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding)
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
+
+      const rawData = window.atob(base64);
+
+      return Uint8Array.from(rawData, (char) => char.charCodeAt(0));
+    };
+
+    const registration = await navigator.serviceWorker.ready;
+
+    let subscription = await registration.pushManager.getSubscription();
+
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(publicKey),
+      });
+    }
+
+    const response = await fetch(
+      "https://smartqueue-backend-qh1l.onrender.com/api/notifications/subscribe",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(subscription),
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to save subscription");
+    }
+
+    alert("Push notifications enabled successfully!");
+  } catch (error) {
+    console.error("Push notification error:", error);
+    alert("Unable to enable push notifications.");
+  }
+};
+
+
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -178,6 +276,13 @@ function Navbar() {
 
             {user.role === "Patient" && (
               <div className="notification-container">
+
+                <button
+                       type="button"
+                       onClick={handleEnablePush}
+                >
+                            Enable Push Notifications
+                </button>
                 <button
                   type="button"
                   className="notification-bell"
@@ -207,12 +312,13 @@ function Navbar() {
                       <p>No notifications yet.</p>
                     ) : (
                       notifications.map((notification) => (
-                        <div
-                          key={notification._id}
-                          className={`notification-item ${
-                            !notification.isRead ? "unread" : ""
-                          }`}
-                        >
+                       <div
+                           key={notification._id}
+                           className={`notification-item ${
+                           !notification.isRead ? "unread" : ""
+                            }`}
+                             onClick={() => handleMarkAsRead(notification._id)}
+                          >
                           <p>{notification.message}</p>
 
                           <small>

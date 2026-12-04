@@ -30,10 +30,14 @@ import Signup from "../pages/Signup";
 import Doctors from "../pages/Doctors";
 import About from "../pages/About";
 import PatientInformation from "../pages/PatientInformation";
+import Chatbot from "../components/Chatbot";
 
 function AppRoutes() {
   return (
-    <Routes>
+    <>
+      <Chatbot />
+
+      <Routes>
       <Route path="/" element={<Home />} />
 
       <Route
@@ -215,7 +219,8 @@ function AppRoutes() {
       <Route path="/doctors" element={<Doctors />} />
 
       <Route path="/about" element={<About />} />
-    </Routes>
+        </Routes>
+    </>
   );
 }
 

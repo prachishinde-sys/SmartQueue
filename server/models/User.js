@@ -34,6 +34,12 @@ phoneNumber: {
     ref: "Doctor",
     required: false,
   },
+
+    pushSubscription: {
+    type: Object,
+    default: null,
+  },
+  
 });
 
 const User = mongoose.model("User", userSchema);
