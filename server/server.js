@@ -1124,50 +1124,34 @@ app.put(
           appointmentId: nextPatient._id,
           isRead: false,
         });
+           
+          const message = `Your turn is approaching. Patient ${appointment.token} has been called.`;
 
-       if (!existingNotification) {
-  const message = `Your turn is approaching. Patient ${appointment.token} has been called.`;
-
+if (!existingNotification) {
   await Notification.create({
     userId: nextPatient.userId,
     appointmentId: nextPatient._id,
     message,
   });
+}
 
-  // SEND MOBILE PUSH NOTIFICATION
-  const nextPatientUser = await User.findById(nextPatient.userId);
+// SEND PUSH NOTIFICATION
+const nextPatientUser = await User.findById(nextPatient.userId);
 
-  if (nextPatientUser?.pushSubscription) {
-    try {
-      await webpush.sendNotification(
-        nextPatientUser.pushSubscription,
-        JSON.stringify({
-          title: "SmartQueue",
-          body: message,
-          url: "/notifications",
-        })
-      );
-    } catch (pushError) {
-      console.error("Push notification error:", pushError);
-    }
+if (nextPatientUser?.pushSubscription) {
+  try {
+    await webpush.sendNotification(
+      nextPatientUser.pushSubscription,
+      JSON.stringify({
+        title: "SmartQueue",
+        body: message,
+        url: "/notifications",
+      })
+    );
+  } catch (pushError) {
+    console.error("Push notification error:", pushError);
   }
 }
-      }
-
-      return res.status(200).json({
-        message: "Patient called successfully!",
-        appointment: updatedAppointment,
-      });
-    } catch (error) {
-      console.error("Call-next error:", error);
-
-      return res.status(500).json({
-        message: "Failed to call next patient",
-        error: error.message,
-      });
-    }
-  }
-);
 
 
 // GET PATIENT NOTIFICATIONS
