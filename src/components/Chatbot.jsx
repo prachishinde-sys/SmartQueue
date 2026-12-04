@@ -93,21 +93,59 @@ function Chatbot() {
     window.speechSynthesis.speak(speech);
   };
 
-  const sendMessage = (text = message) => {
-    const question = text.trim();
-    if (!question) return;
+   
+const sendMessage = async (text = message) => {
+  const question = text.trim();
 
-    const answer = getReply(question);
+  if (!question) return;
+
+  setMessages((prev) => [
+    ...prev,
+    { sender: "user", text: question },
+  ]);
+
+  setMessage("");
+
+  try {
+    const response = await fetch(
+      "https://smartqueue-backend-qh1l.onrender.com/api/chatbot",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ question }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "AI response failed");
+    }
+
+    const answer = data.reply;
 
     setMessages((prev) => [
       ...prev,
-      { sender: "user", text: question },
       { sender: "bot", text: answer },
     ]);
 
-    setMessage("");
     speak(answer);
-  };
+
+  } catch (error) {
+    console.error("Chatbot Error:", error);
+
+    const errorMessage =
+      "माफ करा! सध्या AI सेवा उपलब्ध नाही. पुन्हा प्रयत्न करा.";
+
+    setMessages((prev) => [
+      ...prev,
+      { sender: "bot", text: errorMessage },
+    ]);
+  }
+};
+
 
   const startListening = () => {
     const SpeechRecognition =

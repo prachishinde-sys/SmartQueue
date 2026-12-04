@@ -11,6 +11,10 @@ const Appointment = require("./models/Appointment");
 const User = require("./models/User")
 const Notification = require("./models/Notification");
 const webpush = require("web-push");
+const OpenAI = require("openai");
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
 
 webpush.setVapidDetails(
   process.env.VAPID_SUBJECT,
@@ -70,6 +74,45 @@ app.get("/api/test", (req, res) => {
   res.json({
     message: "SmartQueue API is working!",
   });
+});
+
+    // AI CHATBOT ROUTE
+app.post("/api/chatbot", async (req, res) => {
+  try {
+    const { question } = req.body;
+
+    if (!question) {
+      return res.status(400).json({
+        message: "Please enter a question",
+      });
+    }
+
+    const response = await openai.responses.create({
+      model: "gpt-6-luna",
+      instructions: `
+        You are SmartQueue clinic assistant.
+        Help users with clinic registration, appointments,
+        tokens, queue status and SmartQueue features.
+        Reply in the same language as the user.
+        Keep answers short and simple.
+        Do not diagnose medical conditions or prescribe medicines.
+        For medical concerns, advise users to consult a doctor.
+      `,
+      input: question,
+      max_output_tokens: 300,
+    });
+
+    res.json({
+      reply: response.output_text,
+    });
+
+  } catch (error) {
+    console.error("Chatbot Error:", error);
+
+    res.status(500).json({
+      message: "AI chatbot failed. Please try again.",
+    });
+  }
 });
 
     app.get("/api/protected", authMiddleware, (req, res) => {
