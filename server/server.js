@@ -914,14 +914,13 @@ app.get(
 );
 
 
-          
 // GET APPOINTMENT BY ID
 // ===============================
 
 app.get(
   "/api/appointments/:id",
   authMiddleware,
-  roleMiddleware(["Doctor", "Receptionist"]),
+  roleMiddleware(["Doctor", "Receptionist", "Patient"]),
   async (req, res) => {
     try {
       const user = await User.findById(req.user.userId);
@@ -933,11 +932,22 @@ app.get(
       }
 
       const appointment = await Appointment.findById(req.params.id)
-          .populate("clinicId", "clinicName location")
-          .populate("doctorId", "doctorName specialization")
+        .populate("clinicId", "clinicName location")
+        .populate("doctorId", "doctorName specialization");
+
       if (!appointment) {
         return res.status(404).json({
           message: "Appointment not found",
+        });
+      }
+
+      // Patient can access only their own appointment
+      if (
+        user.role === "Patient" &&
+        appointment.userId?.toString() !== user._id.toString()
+      ) {
+        return res.status(403).json({
+          message: "Access denied",
         });
       }
 
@@ -951,7 +961,6 @@ app.get(
         });
       }
 
-      // Receptionist can access appointments of all doctors
       return res.status(200).json(appointment);
     } catch (error) {
       console.error("Get appointment by ID error:", error);
@@ -963,6 +972,8 @@ app.get(
     }
   }
 );
+
+          
 
 // LIVE QUEUE API
 app.get(
